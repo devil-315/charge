@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.charge.mappers.ChargedataMapper">
+
+	<!--实体映射-->
+	<resultMap id="base_result_map" type="com.charge.entity.po.Chargedata">
+		<!--自增主键-->
+		<id column="id" property="id"  />
+		<!--充电桩名字-->
+		<result column="charge_name" property="chargeName"  />
+		<!--充电电量（度）-->
+		<result column="power" property="power"  />
+		<!--充电次数（单）-->
+		<result column="times" property="times"  />
+		<!--订单应收金额（元）-->
+		<result column="total_amount" property="totalAmount"  />
+		<!--订单应收电费（元）-->
+		<result column="electricity_fee" property="electricityFee"  />
+		<!--订单应收服务费（元）-->
+		<result column="service_fee" property="serviceFee"  />
+		<!--时间-->
+		<result column="date" property="date"  />
+	</resultMap>
+
+
+	<!-- 通用查询结果列-->
+	<sql id="base_column_list">
+		 c.id,c.charge_name,c.power,c.times,c.total_amount,
+		 c.electricity_fee,c.service_fee,c.date
+	</sql>
+
+	<sql id="base_condition_filed">
+			<if test="query.id != null">
+				 and  c.id = #{query.id}
+			</if>
+			<if test="query.chargeName != null and query.chargeName!=''">
+				 and  c.charge_name = #{query.chargeName}
+			</if>
+			<if test="query.power != null">
+				 and  c.power = #{query.power}
+			</if>
+			<if test="query.times != null">
+				 and  c.times = #{query.times}
+			</if>
+			<if test="query.totalAmount != null">
+				 and  c.total_amount = #{query.totalAmount}
+			</if>
+			<if test="query.electricityFee != null">
+				 and  c.electricity_fee = #{query.electricityFee}
+			</if>
+			<if test="query.serviceFee != null">
+				 and  c.service_fee = #{query.serviceFee}
+			</if>
+			<if test="query.date != null and query.date!=''">
+				 <![CDATA[ and  c.date=str_to_date(#{query.date}, '%Y-%m-%d') ]]>
+			</if>
+	</sql>
+
+	<!-- 通用查询条件列-->
+	<sql id="query_condition">
+	 <where>
+			<include refid="base_condition_filed" />
+			<if test="query.chargeNameFuzzy!= null  and query.chargeNameFuzzy!=''">
+				 and  c.charge_name like concat('%', #{query.chargeNameFuzzy}, '%')
+			</if>
+			<if test="query.dateStart!= null and query.dateStart!=''">
+				 <![CDATA[ and  c.date>=str_to_date(#{query.dateStart}, '%Y-%m-%d') ]]>
+			</if>
+			<if test="query.dateEnd!= null and query.dateEnd!=''">
+				 <![CDATA[ and  c.date< date_sub(str_to_date(#{query.dateEnd},'%Y-%m-%d'),interval -1 day) ]]>
+			</if>
+	 </where>
+	</sql>
+
+	<!-- 查询集合-->
+	<select id="selectList" resultMap="base_result_map" >
+		 SELECT <include refid="base_column_list" /> FROM chargedata c <include refid="query_condition" />
+		 <if test="query.orderBy!=null">
+			 order by ${query.orderBy}
+		 </if>
+		 <if test="query.simplePage!=null">
+			 limit #{query.simplePage.start},#{query.simplePage.end}
+		 </if>
+	</select>
+
+	<!-- 查询数量-->
+	<select id="selectCount" resultType="java.lang.Integer" >
+		 SELECT count(1) FROM chargedata c <include refid="query_condition" />
+	</select>
+
+	<!-- 插入 （匹配有值的字段）-->
+	<insert id="insert" parameterType="com.charge.entity.po.Chargedata">
+		<selectKey keyProperty="bean.id" resultType="Long" order="AFTER">
+			SELECT LAST_INSERT_ID()
+		</selectKey>
+		 INSERT INTO chargedata
+		 <trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="bean.chargeName != null">
+				 charge_name,
+			</if>
+			<if test="bean.power != null">
+				 power,
+			</if>
+			<if test="bean.times != null">
+				 times,
+			</if>
+			<if test="bean.totalAmount != null">
+				 total_amount,
+			</if>
+			<if test="bean.electricityFee != null">
+				 electricity_fee,
+			</if>
+			<if test="bean.serviceFee != null">
+				 service_fee,
+			</if>
+			<if test="bean.date != null">
+				 date,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides="," >
+			<if test="bean.chargeName!=null">
+				 #{bean.chargeName},
+			</if>
+			<if test="bean.power!=null">
+				 #{bean.power},
+			</if>
+			<if test="bean.times!=null">
+				 #{bean.times},
+			</if>
+			<if test="bean.totalAmount!=null">
+				 #{bean.totalAmount},
+			</if>
+			<if test="bean.electricityFee!=null">
+				 #{bean.electricityFee},
+			</if>
+			<if test="bean.serviceFee!=null">
+				 #{bean.serviceFee},
+			</if>
+			<if test="bean.date!=null">
+				 #{bean.date},
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 插入或者更新 （匹配有值的字段）-->
+	<insert id="insertOrUpdate" parameterType="com.charge.entity.po.Chargedata">
+		 INSERT INTO chargedata
+		 <trim prefix="(" suffix=")" suffixOverrides=",">
+			<if test="bean.id != null">
+				 id,
+			</if>
+			<if test="bean.chargeName != null">
+				 charge_name,
+			</if>
+			<if test="bean.power != null">
+				 power,
+			</if>
+			<if test="bean.times != null">
+				 times,
+			</if>
+			<if test="bean.totalAmount != null">
+				 total_amount,
+			</if>
+			<if test="bean.electricityFee != null">
+				 electricity_fee,
+			</if>
+			<if test="bean.serviceFee != null">
+				 service_fee,
+			</if>
+			<if test="bean.date != null">
+				 date,
+			</if>
+		 </trim>
+		 <trim prefix="values (" suffix=")" suffixOverrides=",">
+			<if test="bean.id!=null">
+				 #{bean.id},
+			</if>
+			<if test="bean.chargeName!=null">
+				 #{bean.chargeName},
+			</if>
+			<if test="bean.power!=null">
+				 #{bean.power},
+			</if>
+			<if test="bean.times!=null">
+				 #{bean.times},
+			</if>
+			<if test="bean.totalAmount!=null">
+				 #{bean.totalAmount},
+			</if>
+			<if test="bean.electricityFee!=null">
+				 #{bean.electricityFee},
+			</if>
+			<if test="bean.serviceFee!=null">
+				 #{bean.serviceFee},
+			</if>
+			<if test="bean.date!=null">
+				 #{bean.date},
+			</if>
+		 </trim>
+		 on DUPLICATE key update 
+		 <trim prefix="" suffix="" suffixOverrides=",">
+			<if test="bean.chargeName!=null">
+				 charge_name = VALUES(charge_name),
+			</if>
+			<if test="bean.power!=null">
+				 power = VALUES(power),
+			</if>
+			<if test="bean.times!=null">
+				 times = VALUES(times),
+			</if>
+			<if test="bean.totalAmount!=null">
+				 total_amount = VALUES(total_amount),
+			</if>
+			<if test="bean.electricityFee!=null">
+				 electricity_fee = VALUES(electricity_fee),
+			</if>
+			<if test="bean.serviceFee!=null">
+				 service_fee = VALUES(service_fee),
+			</if>
+			<if test="bean.date!=null">
+				 date = VALUES(date),
+			</if>
+		 </trim>
+	</insert>
+
+	<!-- 添加 （批量插入）-->
+	<insert id="insertBatch" parameterType="com.charge.entity.po.Chargedata" useGeneratedKeys="true" keyProperty="id">
+		 INSERT INTO chargedata(
+			 charge_name,
+			 power,
+			 times,
+			 total_amount,
+			 electricity_fee,
+			 service_fee,
+			 date
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.chargeName},
+				 #{item.power},
+				 #{item.times},
+				 #{item.totalAmount},
+				 #{item.electricityFee},
+				 #{item.serviceFee},
+				 #{item.date}
+			 )
+		 </foreach>
+	</insert>
+
+	<!-- 批量新增修改 （批量插入）-->
+	<insert id="insertOrUpdateBatch" parameterType="com.charge.entity.po.Chargedata">
+		 INSERT INTO chargedata(
+			 charge_name,
+			 power,
+			 times,
+			 total_amount,
+			 electricity_fee,
+			 service_fee,
+			 date
+		 )values
+		 <foreach collection="list" item="item" separator=",">
+			 (
+				 #{item.chargeName},
+				 #{item.power},
+				 #{item.times},
+				 #{item.totalAmount},
+				 #{item.electricityFee},
+				 #{item.serviceFee},
+				 #{item.date}
+			 )
+		 </foreach>
+			on DUPLICATE key update 
+			charge_name = VALUES(charge_name),
+			power = VALUES(power),
+			times = VALUES(times),
+			total_amount = VALUES(total_amount),
+			electricity_fee = VALUES(electricity_fee),
+			service_fee = VALUES(service_fee),
+			date = VALUES(date)
+	</insert>
+
+	<!--多条件修改-->
+	<update id="updateByParam" parameterType="com.charge.entity.query.ChargedataQuery">
+		 UPDATE chargedata c
+ 		 <set> 
+			<if test="bean.chargeName != null">
+				 charge_name = #{bean.chargeName},
+			</if>
+			<if test="bean.power != null">
+				 power = #{bean.power},
+			</if>
+			<if test="bean.times != null">
+				 times = #{bean.times},
+			</if>
+			<if test="bean.totalAmount != null">
+				 total_amount = #{bean.totalAmount},
+			</if>
+			<if test="bean.electricityFee != null">
+				 electricity_fee = #{bean.electricityFee},
+			</if>
+			<if test="bean.serviceFee != null">
+				 service_fee = #{bean.serviceFee},
+			</if>
+			<if test="bean.date != null">
+				 date = #{bean.date},
+			</if>
+ 		 </set>
+ 		 <include refid="query_condition" />
+	</update>
+
+	<!--多条件删除-->
+	<delete id="deleteByParam">
+		 delete c from chargedata c
+ 		 <include refid="query_condition" />
+	</delete>
+
+	<!-- 根据Id修改-->
+	<update id="updateById" parameterType="com.charge.entity.po.Chargedata">
+		 UPDATE chargedata
+ 		 <set> 
+			<if test="bean.chargeName != null">
+				 charge_name = #{bean.chargeName},
+			</if>
+			<if test="bean.power != null">
+				 power = #{bean.power},
+			</if>
+			<if test="bean.times != null">
+				 times = #{bean.times},
+			</if>
+			<if test="bean.totalAmount != null">
+				 total_amount = #{bean.totalAmount},
+			</if>
+			<if test="bean.electricityFee != null">
+				 electricity_fee = #{bean.electricityFee},
+			</if>
+			<if test="bean.serviceFee != null">
+				 service_fee = #{bean.serviceFee},
+			</if>
+			<if test="bean.date != null">
+				 date = #{bean.date},
+			</if>
+ 		 </set>
+ 		 where id=#{id}
+	</update>
+
+	<!-- 根据Id删除-->
+	<delete id="deleteById">
+		delete from chargedata where id=#{id}
+	</delete>
+
+	<!-- 根据PrimaryKey获取对象-->
+	<select id="selectById" resultMap="base_result_map" >
+		select <include refid="base_column_list" /> from chargedata c where id=#{id}
+	</select>
+
+</mapper>
